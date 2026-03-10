@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calificador – Química (20 ítems A–D) · CDN</title>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+ body{font-family:Arial;margin:10px}
+ .grid{display:grid;grid-template-columns:40px repeat(4,1fr);gap:4px}
+ .qcell{text-align:center;border:1px solid #ccc;padding:4px}
+ .choices button{width:100%;padding:6px}
+ .on{background:#004aad;color:#fff}
+</style>
+</head>
+<body>
+<h3>Calificador – 20 preguntas</h3>
+<div>
+ versión: <input id='v' size='4'>  ID: <input id='id' size='10'>
+ <button onclick='scan()'>📷 Escanear QR</button>
+</div>
+<div id='reader' style='width:260px; display:none; margin-top:10px'></div>
+<p>Clave: <input id='key' placeholder='20 letras A-D'></p>
+<div id='grid' class='grid'></div>
+<button onclick='grade()'>Calificar</button>
+<p id='out'></p>
+<script>
+const N=20,CHO=["A","B","C","D"],ans=Array(N).fill("");
+function build(){let g=document.getElementById('grid');g.innerHTML='';
+ g.innerHTML+='<div>#</div><div>A</div><div>B</div><div>C</div><div>D</div>';
+ for(let i=0;i<N;i++){
+  g.innerHTML+=`<div>${i+1}</div>`;
+  for(let c of CHO){g.innerHTML+=`<div class='choices'><button data-q='${i}' data-c='${c}' onclick='mark(${i},"${c}",this)'>${c}</button></div>`}
+ }
+}
+build();
+function mark(i,c,btn){ans[i]=c;document.querySelectorAll(`[data-q='${i}']`).forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+async function scan(){document.getElementById('reader').style.display='block';const qr=new Html5Qrcode('reader');await qr.start({facingMode:'environment'},{fps:10,qrbox:{width:200,height:200}},txt=>{
+ let m=txt.match(/VERSION:(\d+)/i);if(m)document.getElementById('v').value=m[1];
+ let m2=txt.match(/ID:([^|]+)/i);if(m2)document.getElementById('id').value=m2[1];
+ qr.stop();document.getElementById('reader').style.display='none';alert('QR leído');
+});}
+function grade(){let k=document.getElementById('key').value.replace(/[^ABCD]/gi,'').toUpperCase();
+ if(k.length!==20){alert('Clave inválida');return;}let hit=0;
+ for(let i=0;i<N;i++)if(ans[i]===k[i])hit++;
+ document.getElementById('out').innerText=`Aciertos ${hit}/20`;
+}
+</script>
+</body>
+</html>
